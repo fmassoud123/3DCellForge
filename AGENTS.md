@@ -8,7 +8,6 @@ Interactive 3D cell viewer and image-to-3D generator. React 19, Vite, React Thre
 ## Policy
 
 - Never put API keys in `src/` or commit `.env.local`; keys are read server-side by `server.mjs` only. Add new variables to `.env.example`.
-- Never hand-edit `public/generated-models/*.glb`; they are cached demo models, regenerate them through the API.
 
 ## Where things are
 

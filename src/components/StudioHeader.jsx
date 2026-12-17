@@ -38,7 +38,7 @@ export function StudioHeader({ activePanel, setActivePanel, onNotify }) {
           Settings
         </button>
       </nav>
-      <button type="button" className={activePanel === 'Profile' ? 'profile-button active' : 'profile-button'} onClick={() => openPanel('Profile')}>
+      <button type="button" className={activePanel === 'Profile' ? 'profile-button active' : 'profile-button'} onClick={() => openPanel('Profile')} aria-label="Profile">
         <Dna size={18} />
         <ChevronDown size={13} />
       </button>

@@ -9,8 +9,8 @@
 
 .studio-window {
   position: relative;
-  width: min(1036px, calc(100vw - 36px));
-  height: min(586px, calc(100vh - 36px));
+  width: min(1480px, calc(100vw - 36px));
+  height: calc(100vh - 36px);
   min-height: 560px;
   margin: 0 auto;
   overflow: hidden;
@@ -100,7 +100,7 @@
   padding: 4px 5px;
   border-radius: 7px;
   color: #4f4740;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .studio-nav button.active,
@@ -154,7 +154,7 @@
   display: block;
   margin-top: 5px;
   color: #71675d;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -180,7 +180,7 @@
 .drawer-copy {
   margin: 0;
   color: #62594f;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -212,7 +212,7 @@
 .settings-row strong {
   display: block;
   color: #2d261f;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
 }
 
@@ -225,7 +225,7 @@
   display: block;
   margin-top: 3px;
   color: #81776b;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.3;
 }
 
@@ -245,7 +245,7 @@
   border-radius: 8px;
   color: #4e453d;
   background: rgba(255, 255, 255, 0.5);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -284,7 +284,7 @@
   border-radius: 8px;
   color: #877b70;
   background: rgba(255, 255, 255, 0.28);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .library-grid,
@@ -323,7 +323,7 @@
   display: grid;
   gap: 7px;
   color: #665b51;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .note-editor textarea {
@@ -405,7 +405,7 @@
 
 .profile-stats small {
   color: #81776b;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .drawer-meta {
@@ -424,7 +424,7 @@
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.42);
   color: #5e554b;
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -444,7 +444,7 @@
   color: #42505a;
   background: rgba(246, 251, 252, 0.88);
   box-shadow: 0 12px 28px rgba(55, 48, 36, 0.08);
-  font-size: 11px;
+  font-size: 12px;
   backdrop-filter: blur(12px);
 }
 
@@ -458,7 +458,7 @@
 
 .studio-grid {
   display: grid;
-  grid-template-columns: 166px minmax(430px, 1fr) 194px;
+  grid-template-columns: clamp(166px, 16vw, 250px) minmax(430px, 1fr) clamp(194px, 19vw, 300px);
   grid-template-rows: minmax(292px, 1fr) 128px;
   gap: 10px 12px;
   height: calc(100% - 62px);
@@ -486,7 +486,8 @@
 .panel {
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 1px solid rgba(119, 104, 76, 0.18);
   border-radius: 8px;
   background: rgba(252, 247, 235, 0.76);
@@ -502,7 +503,7 @@
   gap: 8px;
   padding: 12px 12px 8px;
   color: #6f5c89;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -543,7 +544,7 @@
 .compare-box strong {
   display: block;
   color: #2d261f;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.1;
 }
@@ -553,7 +554,7 @@
   display: block;
   margin-top: 3px;
   color: #83796c;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .cell-thumb {
@@ -613,7 +614,7 @@
   padding: 5px 8px;
   border-radius: 8px;
   color: #5e564d;
-  font-size: 11px;
+  font-size: 12px;
   text-align: left;
 }
 
@@ -691,8 +692,8 @@
 .stage-label {
   position: absolute;
   z-index: 4;
-  left: 50%;
-  top: 78px;
+  right: 176px;
+  top: 56px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -704,16 +705,15 @@
   color: #31271f;
   background: rgba(255, 252, 244, 0.72);
   box-shadow: 0 10px 26px rgba(70, 59, 43, 0.08);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transform: translateX(-50%);
   backdrop-filter: blur(10px);
 }
 
 .proof-launcher + .proof-badge + .stage-label,
 .proof-launcher.active + .proof-badge + .stage-label {
-  top: 116px;
+  top: 98px;
 }
 
 .stage-label span {
@@ -728,17 +728,17 @@
   position: absolute;
   z-index: 4;
   left: 18px;
-  top: 90px;
-  max-width: 185px;
+  bottom: 54px;
+  max-width: 320px;
   color: #74685b;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .proof-launcher {
   position: absolute;
   z-index: 5;
-  right: 170px;
-  top: 74px;
+  right: 176px;
+  top: 12px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -749,7 +749,7 @@
   color: #294f88;
   background: rgba(220, 236, 255, 0.9);
   box-shadow: 0 12px 28px rgba(53, 67, 75, 0.1);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   backdrop-filter: blur(10px);
@@ -787,7 +787,7 @@
 }
 
 .custom-reference-layer span {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -816,7 +816,7 @@
 
 .generation-overlay span {
   color: #526574;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .generation-overlay.failed {
@@ -838,7 +838,7 @@
   color: #4f312a;
   background: rgba(255, 255, 255, 0.62);
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -887,13 +887,13 @@
 }
 
 .proof-badge strong {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0;
 }
 
 .proof-badge span {
   color: #526574;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.25;
 }
 
@@ -1231,7 +1231,7 @@
   display: block;
   color: #b19b8b;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 10px;
+  font-size: 12px;
   font-style: italic;
   text-transform: uppercase;
 }
@@ -1266,7 +1266,7 @@
   gap: 8px;
   margin-top: 9px;
   color: #755f4d;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .toggle-row input {
@@ -1324,7 +1324,7 @@
   border-radius: 8px;
   color: #4e453d;
   background: rgba(252, 248, 239, 0.72);
-  font-size: 10px;
+  font-size: 12px;
   backdrop-filter: blur(10px);
 }
 
@@ -1346,7 +1346,7 @@
   justify-content: space-between;
   padding: 12px 12px 8px;
   color: #8c57a4;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -1385,7 +1385,7 @@
 .detail-heading p {
   margin: 4px 0 0;
   color: #8f8172;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .cluster-icon {
@@ -1440,7 +1440,7 @@
 
 .detail-grid dt {
   color: #9d8e7a;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .detail-grid dd {
@@ -1450,7 +1450,7 @@
   min-width: 0;
   margin: 0;
   color: #4b4137;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .mini-toggle {
@@ -1460,6 +1460,12 @@
   height: 14px;
   border-radius: 999px;
   background: #cbbca8;
+}
+
+.mini-toggle::before {
+  content: '';
+  position: absolute;
+  inset: -8px -6px;
 }
 
 .mini-toggle::after {
@@ -1485,7 +1491,7 @@
 .notes-panel p {
   padding: 2px 12px 0;
   color: #675c50;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -1495,7 +1501,7 @@
   border-top: 1px dashed rgba(123, 81, 132, 0.25);
   color: #7c55a2;
   font-family: 'Bradley Hand', 'Segoe Print', cursive;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -1576,7 +1582,7 @@
   border: 1px solid rgba(119, 104, 76, 0.16);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.42);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .micro-card.active,
@@ -1665,7 +1671,7 @@
   border-radius: 50%;
   color: white;
   background: #7052ad;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -1736,7 +1742,12 @@ input:focus-visible + i {
   }
 
   .stage-panel {
-    height: 420px;
+    order: -1;
+    height: min(70vh, 520px);
+  }
+
+  .left-rail .panel {
+    max-height: 260px;
   }
 
   .bottom-deck {
@@ -1749,7 +1760,24 @@ input:focus-visible + i {
     font-size: 19px;
   }
 
-  .studio-brand span {
+  .studio-brand > div:last-child > span {
+    display: none;
+  }
+
+  .proof-launcher {
+    right: auto;
+    left: 18px;
+    top: 78px;
+  }
+
+  .stage-label,
+  .proof-launcher + .proof-badge + .stage-label {
+    right: auto;
+    left: 18px;
+    top: 120px;
+  }
+
+  .stage-status {
     display: none;
   }
 

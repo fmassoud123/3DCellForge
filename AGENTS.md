@@ -11,7 +11,7 @@ Interactive 3D cell viewer and image-to-3D generator. React 19, Vite, React Thre
 
 ## Where things are
 
-- App state and UI panels: `src/App.jsx` (~1200 lines); 3D scene: `src/scene/`; constants: `src/data/`; pure helpers and API calls: `src/lib/`; API server: `server.mjs`.
+- App state: `src/App.jsx` (~400 lines); UI panels: `src/components/`; 3D scene: `src/scene/`; constants: `src/data/`; pure helpers and API calls: `src/lib/`; API server: `server.mjs`.
 - Hunyuan base64 models are cached in `.generated-models/` (gitignored), not `public/`.
 
 ## Running and verifying

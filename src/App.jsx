@@ -2,7 +2,6 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, Line, OrbitControls, RoundedBox, useGLTF } from '@react-three/drei'
 import { motion } from 'framer-motion'
-import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
 import {
   BookOpen,
   Box,
@@ -27,329 +26,51 @@ import * as THREE from 'three'
 import plantCellRender from './assets/cell-plant-render.png'
 import {
   CELL_TYPES,
-  SEEDED_GENERATED_CELLS,
   ORGANELLES,
-  ORGANELLE_ORDER,
   MICROSCOPE_IMAGES,
   WORKSPACE_PANELS,
-  CELL_PROFILES,
-  DEFAULT_ORGANELLE_BY_CELL,
-  CELL_DETAIL_OVERRIDES,
   CELL_BODY,
 } from './data/cells'
 import {
   SETTINGS_STORAGE_KEY,
-  SETTINGS_STORAGE_VERSION,
   DEFAULT_SETTINGS,
   CUSTOM_CELL_STORAGE_KEY,
-  MODEL_API_BASE,
-  GENERATION_POLL_INTERVAL_MS,
-  GENERATION_TIMEOUT_MS,
   GENERATION_PROVIDER_OPTIONS,
-  GENERATION_PROVIDER_IDS,
 } from './data/config'
+import {
+  loadStoredValue,
+  storeValue,
+  normalizeSettings,
+} from './lib/storage'
+import {
+  getAllCells,
+  getCell,
+  getCustomCell,
+  getModelCellId,
+  getCellProfile,
+  getAvailableOrganelleIds,
+  getDefaultOrganelle,
+  getOrganelleDetail,
+  getGenerationPrompt,
+  getGeneratedModelUrl,
+  createCustomCell,
+} from './lib/cells'
+import {
+  apiUrl,
+  fileToDataUrl,
+  getProviderPlan,
+  getProviderLabel,
+  create3dGeneration,
+  waitFor3dModel,
+} from './lib/generation'
+import {
+  downloadJson,
+  downloadBlob,
+  exportObjectAsGlb,
+  downloadCanvasImage,
+  canUseWebGL,
+} from './lib/export'
 import './App.css'
-
-function apiUrl(path) {
-  if (/^https?:\/\//i.test(path)) return path
-  const normalized = path.startsWith('/') ? path : `/${path}`
-  if (!normalized.startsWith('/api/')) return normalized
-  return `${MODEL_API_BASE.replace(/\/$/, '')}${normalized}`
-}
-
-function getStoredCustomCells() {
-  return loadStoredValue(CUSTOM_CELL_STORAGE_KEY, [])
-}
-
-function getAllCells(customCells = getStoredCustomCells()) {
-  const activeCustomCells = customCells.filter((cell) => cell.generation?.status !== 'failed')
-  const failedCustomCells = customCells.filter((cell) => cell.generation?.status === 'failed')
-
-  return [...activeCustomCells, ...SEEDED_GENERATED_CELLS, ...failedCustomCells, ...CELL_TYPES]
-}
-
-function getCell(cellId, customCells = getStoredCustomCells()) {
-  return getAllCells(customCells).find((cell) => cell.id === cellId) ?? CELL_TYPES[1]
-}
-
-function getCustomCell(cellId, customCells = getStoredCustomCells()) {
-  return [...customCells, ...SEEDED_GENERATED_CELLS].find((cell) => cell.id === cellId)
-}
-
-function getModelCellId(cellId, customCells = getStoredCustomCells()) {
-  return getCustomCell(cellId, customCells)?.template ?? cellId
-}
-
-function getCellProfile(cellId, customCells = getStoredCustomCells()) {
-  const customCell = getCustomCell(cellId, customCells)
-  if (customCell) {
-    const baseProfile = CELL_PROFILES[customCell.template] ?? CELL_PROFILES.animal
-    const hasGeneratedModel = Boolean(customCell.generation?.modelUrl)
-    return {
-      ...baseProfile,
-      summary: hasGeneratedModel
-        ? `AI-generated GLB from the uploaded image, using ${getCell(customCell.template).name} biology as context.`
-        : `Uploaded image queued for image-to-3D generation; fallback scaffold is ${getCell(customCell.template).name}.`,
-      comparison: hasGeneratedModel
-        ? 'This custom sample is loaded as a real generated GLB in the WebGL viewer.'
-        : `This custom sample will use the ${getCell(customCell.template).name} fallback while generation is running.`,
-      occurs: 'Uploaded by user as a custom microscope reference.',
-      organelles: baseProfile.organelles,
-    }
-  }
-
-  return CELL_PROFILES[cellId] ?? CELL_PROFILES['white-blood']
-}
-
-function getAvailableOrganelleIds(cellId) {
-  return getCellProfile(cellId).organelles ?? ORGANELLE_ORDER
-}
-
-function getDefaultOrganelle(cellId) {
-  const available = getAvailableOrganelleIds(cellId)
-  const preferred = DEFAULT_ORGANELLE_BY_CELL[cellId] ?? available[0]
-  return available.includes(preferred) ? preferred : available[0]
-}
-
-function getOrganelleDetail(cellId, organelleId) {
-  return {
-    ...ORGANELLES[organelleId],
-    ...(CELL_DETAIL_OVERRIDES[cellId]?.[organelleId] ?? {}),
-  }
-}
-
-function loadStoredValue(key, fallback) {
-  try {
-    const raw = window.localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : fallback
-  } catch {
-    return fallback
-  }
-}
-
-function storeValue(key, value) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // Storage can fail in private browsing; the UI should keep working.
-  }
-}
-
-function normalizeSettings(value) {
-  const stored = value && typeof value === 'object' ? value : {}
-  const next = { ...DEFAULT_SETTINGS, ...stored }
-
-  if (stored.settingsVersion !== SETTINGS_STORAGE_VERSION) {
-    next.generationProvider = DEFAULT_SETTINGS.generationProvider
-  }
-
-  if (!GENERATION_PROVIDER_IDS.has(next.generationProvider)) {
-    next.generationProvider = DEFAULT_SETTINGS.generationProvider
-  }
-
-  next.settingsVersion = SETTINGS_STORAGE_VERSION
-  return next
-}
-
-function fileToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(file)
-  })
-}
-
-function delay(ms) {
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, ms)
-  })
-}
-
-async function readApiResponse(response) {
-  const payload = await response.json().catch(() => ({}))
-  if (!response.ok || payload.error) {
-    throw new Error(payload.error || `Request failed with ${response.status}`)
-  }
-  return payload
-}
-
-function getProviderPlan(provider) {
-  return provider === 'auto' ? ['tripo', 'hunyuan'] : [provider || 'tripo']
-}
-
-function getProviderLabel(provider) {
-  return GENERATION_PROVIDER_OPTIONS.find((item) => item.id === provider)?.label ?? 'Tripo'
-}
-
-async function create3dGeneration({ provider, imageDataUrl, fileName, prompt }) {
-  const response = await fetch(apiUrl('/api/3d/generate'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ provider, imageDataUrl, fileName, prompt }),
-  })
-
-  return readApiResponse(response)
-}
-
-async function get3dGenerationStatus(taskId, provider) {
-  const response = await fetch(apiUrl(`/api/3d/status/${encodeURIComponent(taskId)}?provider=${encodeURIComponent(provider || 'tripo')}`))
-  return readApiResponse(response)
-}
-
-async function waitFor3dModel(taskId, provider, onStatus) {
-  const deadline = Date.now() + GENERATION_TIMEOUT_MS
-
-  while (Date.now() < deadline) {
-    await delay(GENERATION_POLL_INTERVAL_MS)
-    const status = await get3dGenerationStatus(taskId, provider)
-    onStatus?.(status)
-
-    if (['success', 'completed', 'complete', 'done'].includes(String(status.status).toLowerCase())) {
-      if (!status.modelUrl) throw new Error(`${getProviderLabel(provider)} finished but no GLB model URL was returned.`)
-      return status
-    }
-
-    if (['failed', 'error', 'cancelled', 'canceled'].includes(String(status.status).toLowerCase())) {
-      throw new Error(status.error || `${getProviderLabel(provider)} generation failed.`)
-    }
-  }
-
-  throw new Error(`${getProviderLabel(provider)} generation timed out.`)
-}
-
-function getGenerationPrompt(cell) {
-  const base = getCell(cell.template)
-  return [
-    `A high quality educational 3D biological model of a ${base.name}.`,
-    'Make it a single integrated specimen, not a flat relief, not a display base.',
-    'Preserve the recognizable major biological structures and use clean PBR materials.',
-    'Style: polished interactive science app, clear organelles, soft studio lighting.',
-  ].join(' ')
-}
-
-function getGeneratedModelUrl(cell) {
-  return cell.custom ? cell.generation?.modelUrl || '' : ''
-}
-
-function cleanFileName(fileName) {
-  return fileName.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim()
-}
-
-function inferCellTemplate(fileName) {
-  const name = fileName.toLowerCase()
-  if (name.includes('plant') || name.includes('leaf') || name.includes('chloroplast')) return 'plant'
-  if (name.includes('bacteria') || name.includes('bacillus') || name.includes('microbe')) return 'bacteria'
-  if (name.includes('neuron') || name.includes('nerve')) return 'neuron'
-  if (name.includes('muscle') || name.includes('fiber')) return 'muscle'
-  if (name.includes('epithelial') || name.includes('tissue')) return 'epithelial'
-  if (name.includes('blood') || name.includes('immune') || name.includes('wbc')) return 'white-blood'
-  return 'animal'
-}
-
-function createCustomCell(fileName, imageUrl) {
-  const template = inferCellTemplate(fileName)
-  const base = getCell(template)
-  const name = cleanFileName(fileName) || 'Uploaded Cell'
-
-  return {
-    id: `custom-${Date.now()}`,
-    name: name.length > 20 ? `${name.slice(0, 20)}...` : name,
-    type: `Uploaded ${base.name}`,
-    accent: base.accent,
-    custom: true,
-    template,
-    imageUrl,
-    generation: {
-      provider: 'tripo',
-      requestedProvider: 'tripo',
-      status: 'queued',
-      taskId: '',
-      modelUrl: '',
-      rawModelUrl: '',
-      message: 'Waiting for image-to-3D generation.',
-    },
-  }
-}
-
-function downloadJson(filename, payload) {
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-  downloadBlob(filename, blob)
-}
-
-function downloadBlob(filename, blob) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
-function exportObjectAsGlb(object) {
-  return new Promise((resolve, reject) => {
-    if (!object) {
-      reject(new Error('No exportable model is mounted.'))
-      return
-    }
-
-    const exportRoot = object.clone(true)
-    exportRoot.traverse((node) => {
-      if (!node.isMesh && !node.isLine && !node.isLineSegments) return
-
-      node.castShadow = false
-      node.receiveShadow = false
-      if (Array.isArray(node.material)) {
-        node.material = node.material.map((material) => material.clone())
-      } else if (node.material) {
-        node.material = node.material.clone()
-      }
-    })
-
-    const exporter = new GLTFExporter()
-    exporter.parse(
-      exportRoot,
-      (result) => {
-        if (result instanceof ArrayBuffer) {
-          resolve(new Blob([result], { type: 'model/gltf-binary' }))
-          return
-        }
-
-        resolve(new Blob([JSON.stringify(result)], { type: 'model/gltf+json' }))
-      },
-      (error) => reject(error),
-      {
-        binary: true,
-        onlyVisible: true,
-        trs: false,
-      },
-    )
-  })
-}
-
-function downloadCanvasImage(filename) {
-  const canvas = document.querySelector('.cell-viewer canvas')
-  if (!canvas) return false
-
-  try {
-    const link = document.createElement('a')
-    link.href = canvas.toDataURL('image/png')
-    link.download = filename
-    link.click()
-    return true
-  } catch {
-    return false
-  }
-}
-
-function canUseWebGL() {
-  try {
-    const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
 
 function seeded(index) {
   const value = Math.sin(index * 12.9898 + 78.233) * 43758.5453

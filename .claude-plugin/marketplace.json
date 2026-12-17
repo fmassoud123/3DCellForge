@@ -1,0 +1,11 @@
+{
+  "name": "fmassoud-tools",
+  "owner": { "name": "fmassoud123" },
+  "plugins": [
+    {
+      "name": "claude-code-tools",
+      "source": "./plugins/claude-code-tools",
+      "description": "Curated list of GitHub repos and tools for Claude Code"
+    }
+  ]
+}

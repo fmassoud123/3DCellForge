@@ -23,7 +23,7 @@ export function DetailPanel({ selectedCell, selectedOrganelle, favoriteKey, setF
       <section className="panel detail-panel">
         <header className="detail-title">
           <span>Organelle Details</span>
-          <button type="button" className={isFavorite ? 'detail-fav active' : 'detail-fav'} onClick={toggleFavorite} aria-pressed={isFavorite}>
+          <button type="button" className={isFavorite ? 'detail-fav active' : 'detail-fav'} onClick={toggleFavorite} aria-pressed={isFavorite} aria-label="Favorite organelle">
             <Heart size={15} fill={isFavorite ? 'currentColor' : 'none'} />
           </button>
         </header>
